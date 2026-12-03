@@ -121,7 +121,7 @@ public class ProductService {
             spec = spec.and(ProductSpecification.hasName(name));
         }
         if(minPrice != null && maxPrice !=null){
-            if(minPrice.compareTo(maxPrice) < 0){
+            if(minPrice.compareTo(maxPrice) <= 0){
                 spec = spec.and(ProductSpecification.hasPriceMin(minPrice));
                 spec = spec.and(ProductSpecification.hasPriceMax(maxPrice));
             }else{

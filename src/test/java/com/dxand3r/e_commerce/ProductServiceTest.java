@@ -35,7 +35,6 @@ import com.dxand3r.e_commerce.dto.response.ProductSearchPageResponse;
 import com.dxand3r.e_commerce.model.Product;
 import com.dxand3r.e_commerce.repository.ProductRepository;
 import com.dxand3r.e_commerce.service.ProductService;
-import com.dxand3r.e_commerce.specification.ProductSpecification;
 
 @ExtendWith(MockitoExtension.class)
 public class ProductServiceTest {
@@ -50,7 +49,6 @@ public class ProductServiceTest {
     private UpdateProductRequest updateProductRequest;
     private PatchProductRequest patchProductRequest;
     private Product product,product1,product2,product3,product4,product5,product6;
-    Specification <Product> spec;
     Page <Product> mockPage;
     List<Product> products;
     ProductSearchPageResponse productSearchPageResponse;
@@ -65,7 +63,6 @@ public class ProductServiceTest {
         product4 = new Product(5l, "Electronics", "M5 Macbook pro", "Laptop", new BigDecimal("5000"), 5);
         product5 = new Product(6l, "Electronics", "M5 Macbook air", "Laptop", new BigDecimal("6000"), 6);
         product6 = new Product(7l, "Electronics", "M4 MacStudio", "Desktop PC", new BigDecimal("7000"), 7);
-        spec = Specification.unrestricted();
         createProductRequest = new CreateProductRequest("Electronics", "HP spectre", "Laptop", new BigDecimal("2000"), 5);
         updateProductRequest = new UpdateProductRequest("Electronics", "HP spectre", "Laptop", new BigDecimal("2000"), 5);
         patchProductRequest = new PatchProductRequest("Electronics", "HP spectre", "Laptop", new BigDecimal("2000"), 5);
@@ -141,7 +138,6 @@ public class ProductServiceTest {
    public void advancedSearchCategoryOnlyTest(){
         products = List.of(product1,product2,product3,product4,product5,product6);
         String category = "Electronics";
-        spec = spec.and(ProductSpecification.hasCategory(category));
         Pageable pageable = PageRequest.of(0, 10,Sort.by("price").ascending());
         mockPage = new PageImpl<>(products,pageable,products.size());
         when(productRepository.findAll(Mockito.<Specification<Product>>any(),any(Pageable.class))).thenReturn(mockPage);
@@ -162,10 +158,32 @@ public class ProductServiceTest {
    }
 
    @Test
+   public void advancedSearchCategoryOnlyNextPageTest(){
+        products = List.of(product4,product5,product6);
+        String category = "Electronics";
+        Pageable pageable = PageRequest.of(1, 3,Sort.by("price").ascending());
+        mockPage = new PageImpl<>(products,pageable,products.size());
+        when(productRepository.findAll(Mockito.<Specification<Product>>any(),any(Pageable.class))).thenReturn(mockPage);
+        productSearchPageResponse = productService.advancedProductSearch(category, null, null, null, pageable);
+        List <Product> matchedProducts = productSearchPageResponse.matchedProductOnPage();
+        assertEquals(3, matchedProducts.size());
+        for (Product product : matchedProducts) {
+          assertEquals(category, product.getCategory());
+        }
+        assertEquals(mockPage.getNumber(), productSearchPageResponse.page());
+        assertEquals(mockPage.getNumberOfElements(), productSearchPageResponse.numberOfElementsOnPage());
+        assertEquals(mockPage.getTotalElements(), productSearchPageResponse.totalMatchedElements());
+        assertEquals(mockPage.getTotalPages(), productSearchPageResponse.totalPages());
+        assertEquals(mockPage.hasNext(), productSearchPageResponse.hasNextPage());
+        assertEquals(mockPage.hasPrevious(), productSearchPageResponse.hasPreviousPage());
+        assertEquals(mockPage.isFirst(), productSearchPageResponse.firstPage());
+        assertEquals(mockPage.isLast(), productSearchPageResponse.lastPage());
+   }
+
+   @Test
    public void advancedSearchNameOnlyTest(){
         products = List.of(product4);
         String name = "M5 Macbook pro";
-        spec = spec.and(ProductSpecification.hasName(name));
         Pageable pageable = PageRequest.of(0, 10,Sort.by("price").ascending());
         mockPage = new PageImpl<>(products,pageable,products.size());
         when(productRepository.findAll(Mockito.<Specification<Product>>any(),any(Pageable.class))).thenReturn(mockPage);
@@ -196,7 +214,6 @@ public class ProductServiceTest {
    public void advancedSearchminPriceOnlyTest(){
      products = List.of(product1);
         BigDecimal minPrice = new BigDecimal("2000");
-        spec = spec.and(ProductSpecification.hasPriceMin(minPrice));
         Pageable pageable = PageRequest.of(0, 10,Sort.by("price").ascending());
         mockPage = new PageImpl<>(products,pageable,products.size());
         when(productRepository.findAll(Mockito.<Specification<Product>>any(),any(Pageable.class))).thenReturn(mockPage);
@@ -218,7 +235,6 @@ public class ProductServiceTest {
    public void advancedSearchMaxPriceOnlyTest(){
      products = List.of(product6);
         BigDecimal maxPrice = new BigDecimal("7000");
-        spec = spec.and(ProductSpecification.hasPriceMin(maxPrice));
         Pageable pageable = PageRequest.of(0, 10,Sort.by("price").ascending());
         mockPage = new PageImpl<>(products,pageable,products.size());
         when(productRepository.findAll(Mockito.<Specification<Product>>any(),any(Pageable.class))).thenReturn(mockPage);
@@ -226,6 +242,31 @@ public class ProductServiceTest {
         List <Product> matchedProducts = productSearchPageResponse.matchedProductOnPage();
         assertEquals(1, matchedProducts.size());
         assertEquals(maxPrice, matchedProducts.get(0).getPrice());
+        assertEquals(mockPage.getNumber(), productSearchPageResponse.page());
+        assertEquals(mockPage.getNumberOfElements(), productSearchPageResponse.numberOfElementsOnPage());
+        assertEquals(mockPage.getTotalElements(), productSearchPageResponse.totalMatchedElements());
+        assertEquals(mockPage.getTotalPages(), productSearchPageResponse.totalPages());
+        assertEquals(mockPage.hasNext(), productSearchPageResponse.hasNextPage());
+        assertEquals(mockPage.hasPrevious(), productSearchPageResponse.hasPreviousPage());
+        assertEquals(mockPage.isFirst(), productSearchPageResponse.firstPage());
+        assertEquals(mockPage.isLast(), productSearchPageResponse.lastPage());
+   }
+
+    @Test
+   public void advancedSearchMinPriceEqualsMaxPriceTest(){
+     products = List.of(product,product1);
+        BigDecimal minPrice = new BigDecimal("2000");
+        BigDecimal maxPrice = new BigDecimal("2000");
+        Pageable pageable = PageRequest.of(0, 10,Sort.by("price").ascending());
+        mockPage = new PageImpl<>(products,pageable,products.size());
+        when(productRepository.findAll(Mockito.<Specification<Product>>any(),any(Pageable.class))).thenReturn(mockPage);
+        productSearchPageResponse = productService.advancedProductSearch(null, null, minPrice, maxPrice, pageable);
+        List <Product> matchedProducts = productSearchPageResponse.matchedProductOnPage();
+        assertEquals(2, matchedProducts.size());
+         for (Product product : matchedProducts) {
+          assertEquals(minPrice, product.getPrice());
+          assertEquals(maxPrice, product.getPrice());
+        }
         assertEquals(mockPage.getNumber(), productSearchPageResponse.page());
         assertEquals(mockPage.getNumberOfElements(), productSearchPageResponse.numberOfElementsOnPage());
         assertEquals(mockPage.getTotalElements(), productSearchPageResponse.totalMatchedElements());
@@ -250,7 +291,6 @@ public class ProductServiceTest {
    public void advancedSearchInvalidSortTest(){
      products = List.of(product6);
         BigDecimal maxPrice = new BigDecimal("7000");
-        spec = spec.and(ProductSpecification.hasPriceMin(maxPrice));
         Pageable pageable = PageRequest.of(0, 10,Sort.by("ratio").ascending());
         mockPage = new PageImpl<>(products,pageable,products.size());
         assertThrows(IllegalArgumentException.class, () -> productService.advancedProductSearch(null, null, null, maxPrice, pageable));
@@ -263,10 +303,6 @@ public class ProductServiceTest {
         String name = "Hp";
         BigDecimal minPrice = new BigDecimal("0");
         BigDecimal maxPrice = new BigDecimal("1000000000000000");
-        spec = spec.and(ProductSpecification.hasCategory(category));
-        spec = spec.and(ProductSpecification.hasName(name));
-        spec = spec.and(ProductSpecification.hasPriceMin(minPrice));
-        spec = spec.and(ProductSpecification.hasPriceMax(maxPrice));
         Pageable pageable = PageRequest.of(0, 10,Sort.by("price").ascending());
         mockPage = new PageImpl<>(products,pageable,products.size());
         when(productRepository.findAll(Mockito.<Specification<Product>>any(),any(Pageable.class))).thenReturn(mockPage);
