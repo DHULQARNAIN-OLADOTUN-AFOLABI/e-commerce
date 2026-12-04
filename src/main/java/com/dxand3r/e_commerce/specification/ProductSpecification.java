@@ -1,6 +1,7 @@
 package com.dxand3r.e_commerce.specification;
 
 import java.math.BigDecimal;
+import java.util.Locale;
 
 import org.springframework.data.jpa.domain.Specification;
 
@@ -10,7 +11,7 @@ public class ProductSpecification {
     
     public static final Specification<Product> hasCategory(String category){
         return (root, query, cb) -> 
-            cb.equal(cb.lower(root.get("category")), category.toLowerCase());
+            cb.equal(cb.lower(root.get("category")), category.toLowerCase(Locale.ROOT));
     }
 
     public static final Specification<Product> hasName(String name){
