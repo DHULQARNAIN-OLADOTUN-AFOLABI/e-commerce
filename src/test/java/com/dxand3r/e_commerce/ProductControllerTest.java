@@ -24,12 +24,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.dxand3r.e_commerce.Exception.ProductCreationFailedException;
-import com.dxand3r.e_commerce.Exception.ProductNotFoundException;
 import com.dxand3r.e_commerce.controller.ProductController;
 import com.dxand3r.e_commerce.dto.request.CreateProductRequest;
 import com.dxand3r.e_commerce.dto.request.PatchProductRequest;
 import com.dxand3r.e_commerce.dto.request.UpdateProductRequest;
+import com.dxand3r.e_commerce.exception.ProductCreationFailedException;
+import com.dxand3r.e_commerce.exception.ProductNotFoundException;
 import com.dxand3r.e_commerce.model.Product;
 import com.dxand3r.e_commerce.service.ProductService;
 

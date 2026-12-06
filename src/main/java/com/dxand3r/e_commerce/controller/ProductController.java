@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.dxand3r.e_commerce.dto.request.BatchProductUpdateRequest;
 import com.dxand3r.e_commerce.dto.request.CreateProductRequest;
 import com.dxand3r.e_commerce.dto.request.PatchProductRequest;
 import com.dxand3r.e_commerce.dto.request.UpdateProductRequest;
@@ -73,6 +74,12 @@ public class ProductController {
     @PatchMapping("/{id}")
     public ResponseEntity<Product> patchProduct(@Valid @RequestBody PatchProductRequest patchProductRequest, @PathVariable("id") Long id){
         return ResponseEntity.ok(productService.patchProduct(patchProductRequest,id));
+    }
+
+    @PostMapping("/batchUpdate")
+    public ResponseEntity<List<Product>> batchProductUpdate(@RequestBody List<@Valid BatchProductUpdateRequest> batchProductUpdateRequest) throws Exception{
+        return ResponseEntity.ok(productService.batchProductUpdate(batchProductUpdateRequest));
+
     }
     
 

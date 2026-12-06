@@ -1,4 +1,4 @@
-package com.dxand3r.e_commerce.Exception;
+package com.dxand3r.e_commerce.exception;
 
 public class ProductCreationFailedException extends RuntimeException{
 

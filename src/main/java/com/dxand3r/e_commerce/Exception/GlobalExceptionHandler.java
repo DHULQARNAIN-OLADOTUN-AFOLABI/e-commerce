@@ -1,4 +1,4 @@
-package com.dxand3r.e_commerce.Exception;
+package com.dxand3r.e_commerce.exception;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -15,6 +15,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import com.dxand3r.e_commerce.dto.response.ErrorResponse;
@@ -109,6 +110,26 @@ public class GlobalExceptionHandler {
                                                      exception.getMessage(), 
                                                      Instant.now())
                              );
+    }
+
+    @ExceptionHandler(ProductQuantityException.class)
+    public ResponseEntity<ErrorResponse> productQuantityExceptionHandler(ProductQuantityException exception){
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                             .body(new ErrorResponse(HttpStatus.BAD_REQUEST.value(), 
+                                                     HttpStatus.BAD_REQUEST.getReasonPhrase(), 
+                                                     exception.getMessage(),
+                                                     Instant.now())
+                                  );
+    }
+
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ResponseEntity<ErrorResponse> handlerMethodValidtionExceptionHandler(HandlerMethodValidationException exception){
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                             .body(new ErrorResponse(HttpStatus.BAD_REQUEST.value(), 
+                                                     HttpStatus.BAD_REQUEST.getReasonPhrase(), 
+                                                     "One or more input is invalid",
+                                                     Instant.now())
+                                  );
     }
 
     

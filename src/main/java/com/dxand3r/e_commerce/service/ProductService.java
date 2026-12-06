@@ -1,8 +1,11 @@
 package com.dxand3r.e_commerce.service;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -10,16 +13,20 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
-import com.dxand3r.e_commerce.Exception.EmptySearchParameterException;
-import com.dxand3r.e_commerce.Exception.ProductCreationFailedException;
-import com.dxand3r.e_commerce.Exception.ProductNotFoundException;
+import com.dxand3r.e_commerce.dto.request.BatchProductUpdateRequest;
 import com.dxand3r.e_commerce.dto.request.CreateProductRequest;
 import com.dxand3r.e_commerce.dto.request.PatchProductRequest;
 import com.dxand3r.e_commerce.dto.request.UpdateProductRequest;
 import com.dxand3r.e_commerce.dto.response.ProductSearchPageResponse;
+import com.dxand3r.e_commerce.exception.EmptySearchParameterException;
+import com.dxand3r.e_commerce.exception.ProductCreationFailedException;
+import com.dxand3r.e_commerce.exception.ProductNotFoundException;
+import com.dxand3r.e_commerce.exception.ProductQuantityException;
 import com.dxand3r.e_commerce.model.Product;
 import com.dxand3r.e_commerce.repository.ProductRepository;
 import com.dxand3r.e_commerce.specification.ProductSpecification;
+
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ProductService {
@@ -100,6 +107,26 @@ public class ProductService {
             }
 
         return productRepository.save(product);
+    }
+
+
+    @Transactional
+    public List<Product> batchProductUpdate(List<BatchProductUpdateRequest> batchProductUpdateRequest){
+        List<BatchProductUpdateRequest> sortedBatchProductUpdateRequests = new ArrayList<>(batchProductUpdateRequest.stream().collect(Collectors.toMap(eachUpdate -> eachUpdate.id(), eachUpdate -> eachUpdate, (existing,replacement) -> {throw new IllegalArgumentException("Duplicate Update on the same id = " + existing.id() + " is not permitted");},TreeMap::new)).values());
+        List<Product> productsToUpdate = new ArrayList<>();
+        for(BatchProductUpdateRequest updateParameter : sortedBatchProductUpdateRequests){
+            productsToUpdate.add(productRepository.findByIdForUpdate(updateParameter.id()).orElseThrow(() -> new ProductNotFoundException("product with id = " + updateParameter.id() + " was not found")));
+        }
+
+        for(int i = 0; i < productsToUpdate.size(); i++){
+            int quantity = sortedBatchProductUpdateRequests.get(i).quantity();
+            if(quantity >= 0){
+                productsToUpdate.get(i).setQuantity(quantity);
+            }else{
+                throw new ProductQuantityException("Product with id = "+ productsToUpdate.get(i).getId() + " quantity cannot be less than 0");
+            }
+        }
+        return productsToUpdate;
     }
     
 
